@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Green Thumb</title>
     <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+    <script>
+      delete AFRAME.components["grabbable"];
+    </script>
+    <script src="https://unpkg.com/super-hands/dist/super-hands.min.js"></script>
 </head>
 <body>
     <script>
@@ -87,14 +91,16 @@
           <sound id="insects_sound" src="sounds/insects_chirping.mp3"></sound>
       </a-assets>
 
-      <!-- ajout d'une caméra avec un curseur pour interagir avec les plantes -->
-      <a-camera boundaries>
-        <a-entity id="curseur" cursor="fuse:true; fuseTimeout:1000" position="0 0 -0.5" geometry="primitive:sphere; radius:0.01" material="color: black; shader: flat; opacity: 0.5"></a-entity>
-      </a-camera>
-
-      <!-- ajout des hand controllers -->
-      <a-entity hand-controls="left"></a-entity>
-      <a-entity hand-controls="right" laser-controls="hand: right"></a-entity>
+      <a-entity>
+        <!-- ajout d'une caméra avec un curseur pour interagir avec les plantes -->
+        <a-camera boundaries>
+          <a-entity id="curseur" cursor="fuse:true; fuseTimeout:1000" position="0 0 -0.5" geometry="primitive:sphere; radius:0.01" material="color: black; shader: flat; opacity: 0.5"></a-entity>
+        </a-camera>
+        
+        <!-- ajout des hand controllers -->
+        <a-entity super-hands hand-controls="hand : left"></a-entity>
+        <a-entity super-hands hand-controls="hand : right" laser-controls="hand: right"></a-entity>
+      </a-entity>
 
       <!-- ajout de la serre et des plantes avec le composant growable pour permettre la croissance des plantes -->
       <a-entity gltf-model="#glasshouse" position="0 0 0" scale="0.7 0.7 0.7" rotation="0 90 0">
@@ -102,28 +108,28 @@
         <a-sound src="#birds_sound" autoplay="true" loop="true" rollOffFactor="0" volume="0.2"></a-sound>
         <a-sound src="#insects_sound" autoplay="true" loop="true" rollOffFactor="0" volume="0.2"></a-sound>
 
-        <a-entity gltf-model="#plant2" position="-0.235 0.348 -2.829" scale="0.5 0.5 0.5" growable></a-entity>
-        <a-entity gltf-model="#plant2" position="-3.856 0.365 2.749" scale="0.5 0.5 0.5" growable></a-entity>
-        <a-entity gltf-model="#plant1" position="-2.313 1.469 -3.813" scale="0.5 0.5 0.5" rotation="0 -174 0" growable></a-entity>
-        <a-entity gltf-model="#plant1" position="6.211 1.479 1.384" scale="0.5 0.5 0.5" rotation="0 116 0" growable></a-entity>
-        <a-entity gltf-model="#flower1" position="3.927 0.483 -3.984" scale="0.5 0.5 0.5" growable></a-entity>
-        <a-entity gltf-model="#flower2" position="0.696 1.528 -3.796" scale="0.5 0.5 0.5" growable></a-entity>
-        <a-entity gltf-model="#flower2" position="-3.584 1.449 -3.559" scale="0.5 0.5 0.5" growable="to: 1.1 1.1 1.1"></a-entity>
-        <a-entity gltf-model="#flower2" position="-2.866 1.541 4.076" scale="0.5 0.5 0.5" growable></a-entity>
-        <a-entity gltf-model="#flower3" position="-0.328 1.56 3.61" scale="0.5 0.5 0.5" growable></a-entity>
-        <a-entity gltf-model="#flower4" position="5.836 1.44 0.573" scale="0.5 0.5 0.5" rotation="0 147 0" growable></a-entity>
-        <a-entity gltf-model="#flower5" position="6.315 1.399 -0.306" scale="0.5 0.5 0.5" rotation="0 -96 0" growable></a-entity>
-        <a-entity gltf-model="#flower5" position="-4.282 1.434 4.127" scale="0.5 0.5 0.5" rotation="0 165 0" growable></a-entity>
-        <a-entity gltf-model="#flower6" position="-1.182 1.42 -3.497" scale="0.5 0.5 0.5" rotation="0 -20.5 0" growable></a-entity>
-        <a-entity gltf-model="#flower6" position="5.842 1.42 2.542" scale="0.5 0.5 0.5" rotation="0 -116 0" growable="to: 2.2 2.2 2.2"></a-entity>
-        <a-entity gltf-model="#flower6" position="1.802 1.525 3.921" scale="0.5 0.5 0.5" rotation="0 175 0" growable></a-entity>
-        <a-entity gltf-model="#flower7" position="1.819 1.389 -3.669" scale="0.5 0.5 0.5" rotation="0 -20.5 0" growable></a-entity>
-        <a-entity gltf-model="#flower8" position="6.413 1.475 -1.416" scale="0.5 0.5 0.5" rotation="0 -54 0" growable></a-entity>
-        <a-entity gltf-model="#flower8" position="-1.594 1.412 3.739" scale="0.5 0.5 0.5" rotation="0 -108 0" growable></a-entity>
-        <a-entity gltf-model="#cactus1" position="0.74 1.336 3.652" scale="0.5 0.5 0.5" rotation="0 -53 0" growable></a-entity>
-        <a-entity gltf-model="#cactus1" position="5.752 1.497 -2.751" scale="0.5 0.5 0.5" rotation="0 55.5 0" growable="to: 1.4 1 1.4"></a-entity>
-        <a-entity gltf-model="#cactus2" position="-4.497 1.271 -3.609" scale="0.5 0.5 0.5" rotation="0 -153 0" growable></a-entity>
-        <a-entity gltf-model="#tree1" position="4.154 0.358 3.715" scale="0.5 0.5 0.5" rotation="0 -84 0" growable></a-entity>
+        <a-entity gltf-model="#plant2" position="-0.235 0.348 -2.829" scale="0.5 0.5 0.5" growable ></a-entity>
+        <a-entity gltf-model="#plant2" position="-3.856 0.365 2.749" scale="0.5 0.5 0.5" growable ></a-entity>
+        <a-entity gltf-model="#plant1" position="-2.313 1.469 -3.813" scale="0.5 0.5 0.5" rotation="0 -174 0" growable ></a-entity>
+        <a-entity gltf-model="#plant1" position="6.211 1.479 1.384" scale="0.5 0.5 0.5" rotation="0 116 0" growable ></a-entity>
+        <a-entity gltf-model="#flower1" position="3.927 0.483 -3.984" scale="0.5 0.5 0.5" growable ></a-entity>
+        <a-entity gltf-model="#flower2" position="0.696 1.528 -3.796" scale="0.5 0.5 0.5" growable ></a-entity>
+        <a-entity gltf-model="#flower2" position="-3.584 1.449 -3.559" scale="0.5 0.5 0.5" growable="to: 1.1 1.1 1.1" ></a-entity>
+        <a-entity gltf-model="#flower2" position="-2.866 1.541 4.076" scale="0.5 0.5 0.5" growable ></a-entity>
+        <a-entity gltf-model="#flower3" position="-0.328 1.56 3.61" scale="0.5 0.5 0.5" growable ></a-entity>
+        <a-entity gltf-model="#flower4" position="5.836 1.44 0.573" scale="0.5 0.5 0.5" rotation="0 147 0" growable ></a-entity>
+        <a-entity gltf-model="#flower5" position="6.315 1.399 -0.306" scale="0.5 0.5 0.5" rotation="0 -96 0" growable ></a-entity>
+        <a-entity gltf-model="#flower5" position="-4.282 1.434 4.127" scale="0.5 0.5 0.5" rotation="0 165 0" growable ></a-entity>
+        <a-entity gltf-model="#flower6" position="-1.182 1.42 -3.497" scale="0.5 0.5 0.5" rotation="0 -20.5 0" growable ></a-entity>
+        <a-entity gltf-model="#flower6" position="5.842 1.42 2.542" scale="0.5 0.5 0.5" rotation="0 -116 0" growable="to: 2.2 2.2 2.2" ></a-entity>
+        <a-entity gltf-model="#flower6" position="1.802 1.525 3.921" scale="0.5 0.5 0.5" rotation="0 175 0" growable ></a-entity>
+        <a-entity gltf-model="#flower7" position="1.819 1.389 -3.669" scale="0.5 0.5 0.5" rotation="0 -20.5 0" growable ></a-entity>
+        <a-entity gltf-model="#flower8" position="6.413 1.475 -1.416" scale="0.5 0.5 0.5" rotation="0 -54 0" growable ></a-entity>
+        <a-entity gltf-model="#flower8" position="-1.594 1.412 3.739" scale="0.5 0.5 0.5" rotation="0 -108 0" growable ></a-entity>
+        <a-entity gltf-model="#cactus1" position="0.74 1.336 3.652" scale="0.5 0.5 0.5" rotation="0 -53 0" growable ></a-entity>
+        <a-entity gltf-model="#cactus1" position="5.752 1.497 -2.751" scale="0.5 0.5 0.5" rotation="0 55.5 0" growable="to: 1.4 1 1.4" ></a-entity>
+        <a-entity gltf-model="#cactus2" position="-4.497 1.271 -3.609" scale="0.5 0.5 0.5" rotation="0 -153 0" growable ></a-entity>
+        <a-entity gltf-model="#tree1" position="4.154 0.358 3.715" scale="0.5 0.5 0.5" rotation="0 -84 0" growable ></a-entity>
       </a-entity>
 
       <!-- ajout de l'environnement extérieur pour la scène -->
