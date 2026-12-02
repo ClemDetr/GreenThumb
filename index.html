@@ -12,6 +12,7 @@
 </head>
 <body>
     <script>
+      let compteur = 0;
       let grow_sound = new Audio('sounds/growing.mp3');
       let grow2_sound = new Audio('sounds/balloon.mp3');
       AFRAME.registerComponent('growable', {
@@ -37,6 +38,7 @@
           //vérifie si la plante est déjà en train de grandir ou si elle a déjà grandi
           if (this.growing || (data.once && this.hasGrown)) return;
           this.growing = true;
+          compteur++;
           if (data.cactus) {
             grow2_sound.play();
           } else {
@@ -54,6 +56,10 @@
             easing: data.easing,
             loop: false,
           });
+          //le compteur arrivant à 22, on affiche un message de félicitations
+          if (compteur === 22) {
+            alert("Félicitations ! Vous avez fait grandir 22 plantes !");
+          }
         };
 
         //indique que la croissance est terminée pour empêcher une autre croissance
