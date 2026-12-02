@@ -13,6 +13,7 @@
 <body>
     <script>
       let grow_sound = new Audio('sounds/growing.mp3');
+      let grow2_sound = new Audio('sounds/balloon.mp3');
       AFRAME.registerComponent('growable', {
         //schéma pour définir les propriétés du composant
       schema: {
@@ -20,7 +21,8 @@
         to:       { type: 'vec3',   default: { x: 1.8, y: 1.8, z: 1.8 } },
         dur:      { type: 'number', default: 3000 },
         easing:   { type: 'string', default: 'easeOutQuad' },
-        once:     { type: 'boolean', default: true }
+        once:     { type: 'boolean', default: true },
+        cactus:  { type: 'boolean', default: false }
       },
 
       init: function () {
@@ -35,7 +37,11 @@
           //vérifie si la plante est déjà en train de grandir ou si elle a déjà grandi
           if (this.growing || (data.once && this.hasGrown)) return;
           this.growing = true;
-          grow_sound.play();
+          if (data.cactus) {
+            grow2_sound.play();
+          } else {
+            grow_sound.play();
+          }
           //définir l'échelle avant de commencer l'animation
           el.setAttribute('scale', data.from);
 
@@ -93,7 +99,7 @@
 
       <a-entity>
         <!-- ajout d'une caméra avec un curseur pour interagir avec les plantes -->
-        <a-camera boundaries cursor="rayOrigin: mouse">
+        <a-camera boundaries cursor="rayOrigin: mouse" wasd-controls="acceleration: 20;">
           <!-- ajout de contrôles tactiles -->
           <a-entity cursor="fuse: true; fuseTimeout: 500"
                     position="0 0 -0.5"
@@ -131,9 +137,9 @@
         <a-entity gltf-model="#flower7" position="1.819 1.389 -3.669" scale="0.5 0.5 0.5" rotation="0 -20.5 0" growable ></a-entity>
         <a-entity gltf-model="#flower8" position="6.413 1.475 -1.416" scale="0.5 0.5 0.5" rotation="0 -54 0" growable ></a-entity>
         <a-entity gltf-model="#flower8" position="-1.594 1.412 3.739" scale="0.5 0.5 0.5" rotation="0 -108 0" growable ></a-entity>
-        <a-entity gltf-model="#cactus1" position="0.74 1.336 3.652" scale="0.5 0.5 0.5" rotation="0 -53 0" growable ></a-entity>
-        <a-entity gltf-model="#cactus1" position="5.752 1.497 -2.751" scale="0.5 0.5 0.5" rotation="0 55.5 0" growable="to: 1.4 1 1.4" ></a-entity>
-        <a-entity gltf-model="#cactus2" position="-4.497 1.271 -3.609" scale="0.5 0.5 0.5" rotation="0 -153 0" growable ></a-entity>
+        <a-entity gltf-model="#cactus1" position="0.74 1.336 3.652" scale="0.5 0.5 0.5" rotation="0 -53 0" growable="cactus: true;" ></a-entity>
+        <a-entity gltf-model="#cactus1" position="5.752 1.497 -2.751" scale="0.5 0.5 0.5" rotation="0 55.5 0" growable="to: 1.4 1 1.4; cactus: true;" ></a-entity>
+        <a-entity gltf-model="#cactus2" position="-4.497 1.271 -3.609" scale="0.5 0.5 0.5" rotation="0 -153 0" growable="cactus: true;" ></a-entity>
         <a-entity gltf-model="#tree1" position="4.154 0.358 3.715" scale="0.5 0.5 0.5" rotation="0 -84 0" growable ></a-entity>
       </a-entity>
 
