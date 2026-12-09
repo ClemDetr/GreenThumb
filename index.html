@@ -56,12 +56,11 @@
           if (compteur === 22) {
             let triomphe = document.createElement("a-text");
             triomphe.setAttribute("value", "Congrats! You grew 22 plants ! !");
-            triomphe.setAttribute("position","0 2 -4.445");
+            triomphe.setAttribute("position","0 0.4 -0.878");
             triomphe.setAttribute("color", "black");
+            triomphe.setAttribute("width", "1.5");
             triomphe.setAttribute("align", "center");
-            triomphe.setAttribute("white-space", "pre");
-            triomphe.setAttribute("width", "8.55");
-            document.querySelector("a-scene").appendChild(triomphe);
+            document.querySelector("a-camera").appendChild(triomphe);
           }
         };
 
