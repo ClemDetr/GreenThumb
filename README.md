@@ -1,7 +1,7 @@
 # Green Thumb
 En vu du cours de réalité virtuelle d'Isaac Pante, cette expérience propose une scène A-frame composée de modèles 3D développé dans Blender
 
-Green Thumb amène le participant à explorer une serre et intéragir avec des plantes pour les faire pousser.
+Green Thumb amène le participant à explorer une serre et interagir avec des plantes pour les faire pousser.
 
 ![](green_thumb.gif)
 
