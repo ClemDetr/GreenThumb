@@ -5,10 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Green Thumb</title>
     <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
-    <script>
-      delete AFRAME.components["grabbable"];
-    </script>
-    <script src="https://unpkg.com/super-hands/dist/super-hands.min.js"></script>
 </head>
 <body>
     <script>
@@ -58,7 +54,14 @@
           });
           //le compteur arrivant à 22, on affiche un message de félicitations
           if (compteur === 22) {
-            alert("Félicitations ! Vous avez fait grandir 22 plantes !");
+            let triomphe = document.createElement("a-text");
+            triomphe.setAttribute("value", "Congrats! You grew 22 plants ! !");
+            triomphe.setAttribute("position","0 2 -4.445");
+            triomphe.setAttribute("color", "black");
+            triomphe.setAttribute("align", "center");
+            triomphe.setAttribute("white-space", "pre");
+            triomphe.setAttribute("width", "8.55");
+            document.querySelector("a-scene").appendChild(triomphe);
           }
         };
 
@@ -104,20 +107,23 @@
           <sound id="insects_sound" src="sounds/insects_chirping.mp3"></sound>
       </a-assets>
 
-      <a-entity>
-        <!-- ajout d'une caméra avec un curseur pour interagir avec les plantes -->
-        <a-camera boundaries cursor="rayOrigin: mouse" wasd-controls="acceleration: 20;">
-          <!-- ajout de contrôles tactiles -->
+      <a-entity id="rig" thumbstick-move="controller: left-hand; speed: 2"
+          boundaries="minX: -3; maxX: 3; minZ: -5; maxZ: 4">
+
+        <a-camera cursor="rayOrigin: mouse" wasd-controls="acceleration: 20;">
           <a-entity cursor="fuse: true; fuseTimeout: 500"
                     position="0 0 -0.5"
                     geometry="primitive: ring; radiusInner: 0.005; radiusOuter: 0.01"
                     material="color: green; shader: flat; opacity: 0.5">
           </a-entity>
         </a-camera>
-        
-        <!-- ajout des hand controllers -->
-        <a-entity super-hands hand-controls="hand : left"></a-entity>
-        <a-entity super-hands hand-controls="hand : right" laser-controls="hand: right"></a-entity>
+
+        <!-- manette gauche : déplacement au joystick -->
+        <a-entity id="left-hand" hand-controls="hand: left"></a-entity>
+
+        <!-- manette droite : laser + trigger pour faire pousser -->
+        <a-entity id="right-hand" laser-controls="hand: right"
+                  raycaster="objects: [growable]; far: 10"></a-entity>
       </a-entity>
 
       <!-- ajout de la serre et des plantes avec le composant growable pour permettre la croissance des plantes -->
@@ -157,7 +163,49 @@
       <a-sky color="#43b5db"></a-sky>
   </a-scene>
   <script>
-    //script pour restreindre les mouvements de la caméra à l'intérieur de la serre
+    // Déplacement au joystick gauche, dans la direction du regard
+    AFRAME.registerComponent('thumbstick-move', {
+      schema: {
+        controller: { type: 'string', default: 'left-hand' },
+        speed:      { type: 'number', default: 2 }   // m/s
+      },
+
+      init: function () {
+        this.axis = { x: 0, y: 0 };
+        this.dir = new THREE.Vector3();
+        this.right = new THREE.Vector3();
+        this.up = new THREE.Vector3(0, 1, 0);
+
+        this.onMove = (e) => {
+          if (e.target.id !== this.data.controller) return;
+          this.axis.x = e.detail.x;
+          this.axis.y = e.detail.y;
+        };
+        this.el.addEventListener('thumbstickmoved', this.onMove);
+      },
+
+      tick: function (time, dt) {
+        const { x, y } = this.axis;
+        if (Math.abs(x) < 0.1 && Math.abs(y) < 0.1) return; // zone morte
+
+        const camera = this.el.sceneEl.camera;
+        camera.getWorldDirection(this.dir);
+        this.dir.y = 0;
+        this.dir.normalize();
+        this.right.crossVectors(this.dir, this.up);
+
+        const step = this.data.speed * dt / 1000;
+        const pos = this.el.object3D.position;
+        pos.addScaledVector(this.dir, -y * step);
+        pos.addScaledVector(this.right, x * step);
+      },
+
+      remove: function () {
+        this.el.removeEventListener('thumbstickmoved', this.onMove);
+      }
+    });
+
+    // Limites : on mesure la position réelle de la tête et on corrige le rig
     AFRAME.registerComponent('boundaries', {
       schema: {
         minX: { type: 'number', default: -3 },
@@ -166,16 +214,21 @@
         maxZ: { type: 'number', default: 4 }
       },
 
+      init: function () {
+        this.pos = new THREE.Vector3();
+      },
+
       tick: function () {
-        const position = this.el.getAttribute('position');
-        const data = this.data;
+        const d = this.data;
+        this.el.sceneEl.camera.getWorldPosition(this.pos);
 
-        //restreindre la position de la caméra aux limites définies
-        if (position.x < data.minX) position.x = data.minX;
-        if (position.x > data.maxX) position.x = data.maxX;
-        if (position.z < data.minZ) position.z = data.minZ;
-        if (position.z > data.maxZ) position.z = data.maxZ;
+        const x = Math.min(Math.max(this.pos.x, d.minX), d.maxX);
+        const z = Math.min(Math.max(this.pos.z, d.minZ), d.maxZ);
 
+        // On décale le rig de la différence : ça marche au clavier,
+        // au joystick et même si le joueur marche physiquement
+        this.el.object3D.position.x += x - this.pos.x;
+        this.el.object3D.position.z += z - this.pos.z;
       }
     });
   </script>
